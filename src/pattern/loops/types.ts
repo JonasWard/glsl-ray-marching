@@ -1,10 +1,17 @@
 import { MethodNames } from '../../modelDefinition/types/methodSemantics';
 import { Triple } from '../types';
 
-export const settingNames = ['complexity', 'intensity', 'distortion', 'misalignment'] as const;
-export type SettingName = (typeof settingNames)[number];
 /** all between 0 and 1 */
-export type Settings = { [name in SettingName]: number };
+export type Settings<Name extends string> = { [name in Name]: number };
+
+export type BaseLoop<Name extends string> = {
+  /** the value of each setting along the loop, u goes from 0 to 1 */
+  settings: { [name in Name]: (u: number) => number };
+  /** loop positions (0 - 100) at even steps of the explore slider, spaced so the image changes at an even speed */
+  pace: number[];
+};
+
+export type LayerSetting = 'complexity' | 'intensity' | 'distortion' | 'misalignment';
 
 export type PresetLayer = {
   method: MethodNames;
@@ -18,14 +25,10 @@ export type PresetLayer = {
   center: number[];
 };
 
-export type Loop = {
+export type LayerLoop = BaseLoop<LayerSetting> & {
   contrast: number;
   lowScales: Triple;
   centerReach: Triple;
-  /** the value of each setting along the loop, u goes from 0 to 1 */
-  settings: { [name in SettingName]: (u: number) => number };
   /** three layers each, outermost first */
   presets: PresetLayer[][];
-  /** loop positions (0 - 100) at even steps of the explore slider, spaced so the image changes at an even speed */
-  pace: number[];
 };

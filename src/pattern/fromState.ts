@@ -1,11 +1,13 @@
 import { AttributeNames } from '../modelDefinition/enums/attributeNames';
 import { getValues } from '../modelDefinition/stateValues';
 import { SourceType } from '../modelDefinition/types/version1';
-import { ExploreState, getExploreLayers } from './explore';
-import { getLoop } from './loops';
+import { ExploreState } from './explore';
+import { getExploreLayers } from './exploreLayers';
+import { getLayerLoop } from './loops';
+import { LayerSetting } from './loops/types';
 import { Layer, Nesting, Pattern } from './types';
 
-export const exploreStateFromValues = (values: any): ExploreState => ({
+export const exploreStateFromValues = (values: any): ExploreState<LayerSetting> => ({
   position: values[AttributeNames.LoopPosition],
   offsets: {
     complexity: values[AttributeNames.ComplexityOffset],
@@ -41,7 +43,7 @@ const getSource = ({ s: type, v: values }: any): Pick<Pattern, 'nesting' | 'cont
       layers: values[AttributeNames.Layers].v.map(layerFromValues),
     };
 
-  const loop = getLoop(values[AttributeNames.Loop]);
+  const loop = getLayerLoop(values[AttributeNames.Loop]);
   return { nesting: Nesting.Even, contrast: loop.contrast, layers: getExploreLayers(loop, exploreStateFromValues(values)) };
 };
 

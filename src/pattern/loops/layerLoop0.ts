@@ -1,5 +1,5 @@
 import { MethodNames } from '../../modelDefinition/types/methodSemantics';
-import { Loop } from './types';
+import { LayerLoop } from './types';
 
 const wave = (u: number) => 0.5 - 0.5 * Math.cos(2 * Math.PI * u);
 /** runs the waves faster in the middle of the loop and slower at the ends */
@@ -8,7 +8,7 @@ const warp = (u: number) => u - (0.8 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI
 const swell = (u: number) => 0.35 + 0.65 * wave(u);
 
 /** Links refer to this loop. Never change it, add a new one instead */
-export const loop0: Loop = {
+export const layerLoop0: LayerLoop = {
   contrast: 0.72,
   lowScales: [1.2, 1.8, 1.65],
   centerReach: [2.6, 7.8, 13],
