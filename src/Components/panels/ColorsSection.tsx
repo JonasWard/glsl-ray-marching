@@ -1,14 +1,18 @@
-import { Button, Switch } from 'antd';
+import { Button } from 'antd';
 import { StateDataType } from 'url-safe-bitpacking';
 import React from 'react';
 import { MdClose } from 'react-icons/md';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import { getValues, setValues } from '../../modelDefinition/stateValues';
-import { MAX_COLORS } from '../../pattern/types';
+import { colorPresets } from '../../pattern/colorPresets';
+import { Color, MAX_COLORS } from '../../pattern/types';
 import { useData } from '../../state';
 import { ColorPicker } from '../parametrics/ColorPicker';
 
 const MIN_COLORS = 2;
+
+const toValues = (colors: Color[]) => colors.map(([R, G, B]) => ({ [AttributeNames.R]: R, [AttributeNames.G]: G, [AttributeNames.B]: B }));
+const toGradient = (colors: Color[]) => `linear-gradient(to right, ${colors.map((color) => `rgb(${color.join(' ')})`).join(', ')})`;
 
 type IColorsSectionProps = {
   data: StateDataType;
@@ -24,6 +28,17 @@ export const ColorsSection: React.FC<IColorsSectionProps> = ({ data, setData }) 
 
   return (
     <>
+      <div className='color-presets'>
+        {colorPresets.map((preset) => (
+          <button key={preset.name} type='button' onClick={() => setColors(toValues(preset.colors))}>
+            <span style={{ backgroundImage: toGradient(preset.colors) }} />
+            {preset.name}
+          </button>
+        ))}
+      </div>
+      <Button block style={{ marginBottom: 8 }} onClick={() => setColors([...colors].reverse())}>
+        Reverse the colours
+      </Button>
       <div className='color-list'>
         {section[AttributeNames.ColorCount].v.map((color: any, i: number) => (
           <div key={i} className='settings-row' style={{ margin: 0 }}>
@@ -42,14 +57,6 @@ export const ColorsSection: React.FC<IColorsSectionProps> = ({ data, setData }) 
       <Button block style={{ marginTop: 8 }} disabled={colors.length >= MAX_COLORS} onClick={() => setColors([...colors, colors[colors.length - 1]])}>
         Add a colour
       </Button>
-      <label className='settings-row'>
-        Hard edges between colours
-        <Switch
-          size='small'
-          checked={section[AttributeNames.DiscreteGradient].value}
-          onChange={(v) => setData(setValues(data, { [AttributeNames.Shmuck]: { [AttributeNames.DiscreteGradient]: v } }))}
-        />
-      </label>
     </>
   );
 };

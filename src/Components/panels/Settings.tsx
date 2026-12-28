@@ -4,12 +4,13 @@ import { AiOutlineBgColors } from 'react-icons/ai';
 import { MdGrid4X4, MdOutlineFitScreen, MdOutlineLayers, MdWaves } from 'react-icons/md';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import { bandsOffsetNames, layerOffsetNames, patternFromState, tilingOffsetNames } from '../../pattern/fromState';
-import { getBandsLoop, getLayerLoop, getTilingLoop } from '../../pattern/loops';
+import { bandsLoops, getBandsLoop, getLayerLoop, getTilingLoop } from '../../pattern/loops';
 import { bandsToValues, layersToValues, tilingToValues } from '../../pattern/toState';
 import { BandsByHand } from './BandsByHand';
 import { BottomDrawer } from './BottomDrawer';
 import { CanvasSection } from './CanvasSection';
 import { ColorsSection } from './ColorsSection';
+import { HardEdgesSwitch } from './HardEdgesSwitch';
 import { LayersByHand } from './LayersByHand';
 import { Section, SideLayout } from './SideLayout';
 import { SourceMemory, SourceSection } from './SourceSection';
@@ -73,18 +74,24 @@ export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }
       title: 'Bands',
       icon: <MdWaves size={22} />,
       content: () => (
-        <SourceSection
-          {...shared}
-          key='Bands'
-          attribute={AttributeNames.Bands}
-          memory={memory.Bands}
-          getLoop={getBandsLoop}
-          offsetNames={bandsOffsetNames}
-          startPosition={30}
-          getManualValues={() => bandsToValues(patternFromState(data).bands!)}
-          ByHand={BandsByHand}
-          switchLabel='Turn the pattern into bands'
-        />
+        <>
+          <SourceSection
+            {...shared}
+            key='Bands'
+            attribute={AttributeNames.Bands}
+            memory={memory.Bands}
+            getLoop={getBandsLoop}
+            offsetNames={bandsOffsetNames}
+            startLoop={bandsLoops.length - 1}
+            startPosition={30}
+            getManualValues={() => bandsToValues(patternFromState(data).bands!)}
+            ByHand={BandsByHand}
+            switchLabel='Turn the pattern into bands'
+          />
+          <div className='settings-group'>
+            <HardEdgesSwitch {...shared} />
+          </div>
+        </>
       ),
     },
     { title: 'Colours', icon: <AiOutlineBgColors size={22} />, content: () => <ColorsSection {...shared} /> },
