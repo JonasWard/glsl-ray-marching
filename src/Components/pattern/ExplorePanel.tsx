@@ -2,17 +2,11 @@ import { Button } from 'antd';
 import React, { useState } from 'react';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import { getOffsets, getPositionForSlider, getSettings, getSliderForPosition } from '../../pattern/explore';
-import { exploreStateFromValues } from '../../pattern/fromState';
+import { layerOffsetNames as offsetNames, toExploreState } from '../../pattern/fromState';
 import { getLayerLoop } from '../../pattern/loops';
 import { LayerSetting, Settings } from '../../pattern/loops/types';
 import { LabeledSlider } from './LabeledSlider';
 
-const offsetNames: { [name in LayerSetting]: AttributeNames } = {
-  complexity: AttributeNames.ComplexityOffset,
-  intensity: AttributeNames.IntensityOffset,
-  distortion: AttributeNames.DistortionOffset,
-  misalignment: AttributeNames.MisalignmentOffset,
-};
 const labels: [LayerSetting, string][] = [
   ['complexity', 'Complexity'],
   ['intensity', 'Intensity'],
@@ -31,7 +25,7 @@ type IExplorePanelProps = {
 export const ExplorePanel: React.FC<IExplorePanelProps> = ({ values, onChange }) => {
   const [showSettings, setShowSettings] = useState(false);
   const loop = getLayerLoop(values[AttributeNames.Loop]);
-  const state = exploreStateFromValues(values);
+  const state = toExploreState(values, offsetNames);
   const settings = getSettings(loop, state);
   const hasOffsets = Object.values(state.offsets).some((v) => v !== 0);
 

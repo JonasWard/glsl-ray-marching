@@ -8,8 +8,8 @@ import { EnumSemantics, StateDataType } from 'url-safe-bitpacking/dist/types';
 const displayTypeMap = {
   [AttributeNames.Version]: DisplayType.HIDDEN,
   [AttributeNames.Viewport]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
-  [AttributeNames.PostProcessingMethods]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
-  [AttributeNames.PreProcessingMethods]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
+  [AttributeNames.Bands]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
+  [AttributeNames.Tiling]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
   [AttributeNames.Source]: DisplayType.HIDDEN,
   [AttributeNames.Shmuck]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
 };

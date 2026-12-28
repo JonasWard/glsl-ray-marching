@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test';
 import { patternFromState } from '../pattern/fromState';
 import { Nesting } from '../pattern/types';
-import { parseLink } from './convertVersion0';
-import { parserObjects } from './model';
+import { parseLink } from './parseLink';
+import { CURRENT_VERSION, parserObjects } from './model';
 import { getValues, setValues } from './stateValues';
 
 /** the library returns values such as 0.7000000000000001 */
@@ -59,11 +59,11 @@ describe('version 0 links', () => {
     })
   );
 
-  test('are read as version 1 and stay the same from then on', () =>
+  test('are read as the current version and stay the same from then on', () =>
     Object.values(version0Links).forEach((link) => {
       const state = parseLink(link);
       const converted = parserObjects.stringify(state);
-      expect(getValues(state).version).toBe(1);
+      expect(getValues(state).version).toBe(CURRENT_VERSION);
       expect(rounded(getValues(parseLink(converted)))).toEqual(rounded(getValues(state)));
       expect(parserObjects.stringify(parseLink(converted))).toBe(converted);
     }));
