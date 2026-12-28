@@ -1,0 +1,55 @@
+import { Button, Switch } from 'antd';
+import { StateDataType } from 'url-safe-bitpacking';
+import React from 'react';
+import { MdClose } from 'react-icons/md';
+import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
+import { getValues, setValues } from '../../modelDefinition/stateValues';
+import { MAX_COLORS } from '../../pattern/types';
+import { useData } from '../../state';
+import { ColorPicker } from '../parametrics/ColorPicker';
+
+const MIN_COLORS = 2;
+
+type IColorsSectionProps = {
+  data: StateDataType;
+  setData: (data: StateDataType) => void;
+};
+
+export const ColorsSection: React.FC<IColorsSectionProps> = ({ data, setData }) => {
+  const updateEntry = useData((s) => s.updateDataEntry);
+  const section = data[AttributeNames.Shmuck] as any;
+  const colors: any[] = getValues(section[AttributeNames.ColorCount]).v;
+
+  const setColors = (v: any[]) => setData(setValues(data, { [AttributeNames.Shmuck]: { [AttributeNames.ColorCount]: { s: v.length, v } } }));
+
+  return (
+    <>
+      <div className='color-list'>
+        {section[AttributeNames.ColorCount].v.map((color: any, i: number) => (
+          <div key={i} className='settings-row' style={{ margin: 0 }}>
+            <ColorPicker label={`Colour ${i + 1}`} v={color} updateEntry={updateEntry} />
+            <Button
+              type='text'
+              size='small'
+              aria-label={`Remove colour ${i + 1}`}
+              disabled={colors.length <= MIN_COLORS}
+              icon={<MdClose size={16} />}
+              onClick={() => setColors(colors.filter((_, j) => j !== i))}
+            />
+          </div>
+        ))}
+      </div>
+      <Button block style={{ marginTop: 8 }} disabled={colors.length >= MAX_COLORS} onClick={() => setColors([...colors, colors[colors.length - 1]])}>
+        Add a colour
+      </Button>
+      <label className='settings-row'>
+        Hard edges between colours
+        <Switch
+          size='small'
+          checked={section[AttributeNames.DiscreteGradient].value}
+          onChange={(v) => setData(setValues(data, { [AttributeNames.Shmuck]: { [AttributeNames.DiscreteGradient]: v } }))}
+        />
+      </label>
+    </>
+  );
+};

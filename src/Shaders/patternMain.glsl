@@ -31,24 +31,32 @@ float getMainDistance(vec3 p) {
   return getLayer(0, p, inner, vec3(-.5, .75, .43));
 }
 
-vec3 preProcess(vec3 p) {
-  if (preMethod == 0) return preSin(p, preSpacing);
-  if (preMethod == 1) return preCos(p, preSpacing);
-  if (preMethod == 2) return preModulus(p, preSpacing);
-  if (preMethod == 3) return preAlternate(p, preSpacing);
-  if (preMethod == 4) return preComplex(p, preSpacing);
-  return p;
+vec2 applyTiling(vec2 p) {
+  if (tilingStrength <= 0.) return p;
+  vec2 q = tilingGrid * p + tilingShift * tilingSize;
+  vec2 tile = getTile(tilingMethod, q, tilingSize);
+  if (tilingBlend > 0. && tilingMethod != tilingBlendMethod) {
+    tile = mix(tile, getTile(tilingBlendMethod, q, tilingSize), tilingBlend);
+    if (isWave(tilingMethod) && isWave(tilingBlendMethod)) tile *= getWaveGain(tilingBlend);
+  }
+  return mix(p, tilingGridInverse * tile, tilingStrength);
 }
 
-float postProcess(float d) {
-  if (postMethod == 0) return sin(d / postScale);
-  if (postMethod == 1) return cos(d / postScale);
-  return d;
+float getBand(int method, float x) {
+  return method == 0 ? sin(x) : cos(x);
+}
+
+float applyBands(float d) {
+  if (bandsStrength <= 0.) return d;
+  float x = d / bandsScale + bandsPhase;
+  float band = getBand(bandsMethod, x);
+  if (bandsBlend > 0. && bandsMethod != bandsBlendMethod) band = mix(band, getBand(bandsBlendMethod, x), bandsBlend) * getWaveGain(bandsBlend);
+  return mix(d, band, bandsStrength);
 }
 
 void main() {
-  vec3 p = vec3(origin.xy + rotate(uvV.xy * zoom - origin.xy, rotation), origin.z);
-  float d = postProcess(getMainDistance(preProcess(p)));
+  vec2 p = origin.xy + rotate(uvV.xy * zoom - origin.xy, rotation);
+  float d = applyBands(getMainDistance(vec3(applyTiling(p), origin.z)));
 
   gl_FragColor = vec4(getColorForDistance(.5 + d * contrast), 1.);
 }

@@ -126,8 +126,10 @@ export const getIconForKey = (
       return { mainIcon: <img src={imageTiling} width={size} /> };
     case MethodNames.AlternatingMoldus:
       return { mainIcon: <img src={imageAlternateTiling} width={size} /> };
+    case MethodNames.SineTile:
     case MethodNames.Sin:
       return { mainIcon: <img src={imageSine} width={size} /> };
+    case MethodNames.CosineTile:
     case MethodNames.Cos:
       return { mainIcon: <img src={imageCosine} width={size} /> };
     case MethodNames.None:

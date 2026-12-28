@@ -1,11 +1,12 @@
 import { describe, expect, test } from 'bun:test';
 import { parserObjects } from '../modelDefinition/model';
 import { getValues, setValues } from '../modelDefinition/stateValues';
-import { getExploreLayers, getOffsets, getPositionForSlider, getSettings, getSliderForPosition } from './explore';
+import { getOffsets, getPositionForSlider, getSettings, getSliderForPosition } from './explore';
+import { getExploreLayers } from './exploreLayers';
 import { patternFromState } from './fromState';
 import { getBlendGains, getLayerMatrix } from './layerMath';
-import { loops } from './loops';
-import { manualValuesFromPattern } from './toState';
+import { layerLoops } from './loops';
+import { layersToValues } from './toState';
 import { Layer } from './types';
 
 /** the library returns values such as 0.7000000000000001 */
@@ -18,7 +19,7 @@ const toNumbers = (l: Layer) => [l.scale, l.amount, ...getBlendGains(l), ...getL
 const largestDifference = (a: Layer[], b: Layer[]) =>
   Math.max(...a.flatMap((layer, i) => toNumbers(layer).map((v, n) => Math.abs(v - toNumbers(b[i])[n]))));
 
-loops.forEach((loop, index) =>
+layerLoops.forEach((loop, index) =>
   describe(`loop ${index}`, () => {
     const at = (position: number) => getExploreLayers(loop, { position, offsets });
 
@@ -51,7 +52,7 @@ loops.forEach((loop, index) =>
       positions.forEach((position) => {
         const explore = setValues(parserObjects.parser(), { 'Pattern Source': { s: 0, v: { Loop: index, 'Loop Position': position, 'Misalignment Offset': 1 } } });
         const pattern = patternFromState(explore);
-        const manual = setValues(explore, { 'Pattern Source': { s: 1, v: manualValuesFromPattern(pattern) } } as any);
+        const manual = setValues(explore, { 'Pattern Source': { s: 1, v: layersToValues(pattern) } } as any);
         const result = patternFromState(manual);
         const link = parserObjects.stringify(manual);
 

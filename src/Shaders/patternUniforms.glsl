@@ -13,11 +13,23 @@ uniform mat3 layerMatrix[LAYERS];
 uniform vec2 layerCenter[LAYERS];
 uniform bool evenNesting;
 
-// -1 when not used
-uniform int preMethod;
-uniform vec2 preSpacing;
-uniform int postMethod;
-uniform float postScale;
+// a strength of 0 means there is no tiling
+uniform int tilingMethod;
+uniform int tilingBlendMethod;
+uniform float tilingBlend;
+uniform float tilingStrength;
+uniform vec2 tilingSize;
+uniform vec2 tilingShift;
+uniform mat2 tilingGrid;
+uniform mat2 tilingGridInverse;
+
+// a strength of 0 means there are no bands
+uniform int bandsMethod;
+uniform int bandsBlendMethod;
+uniform float bandsBlend;
+uniform float bandsStrength;
+uniform float bandsScale;
+uniform float bandsPhase;
 
 uniform vec3 origin;
 uniform float zoom;

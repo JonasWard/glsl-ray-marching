@@ -1,12 +1,11 @@
 import { DataEntryFactory } from 'url-safe-bitpacking';
 import { AttributeNames } from '../enums/attributeNames';
 import { ArrayEntryDataType, OptionalEntryDataType, SingleLevelContentType } from 'url-safe-bitpacking/dist/types';
-import { MainMethodLabels, PostProcessingMethodLabels } from './methodSemantics';
 
 const mainMethodVersionStack: ArrayEntryDataType = [
   [1, 3],
   [
-    DataEntryFactory.createEnum(0, MainMethodLabels.length - 1, `${AttributeNames.MethodEnumMain}`),
+    DataEntryFactory.createEnum(0, 5, `${AttributeNames.MethodEnumMain}`),
     DataEntryFactory.createFloat(1, 0.001, 1000, 3, `${AttributeNames.MethodScale}`),
   ],
 ];
@@ -14,7 +13,7 @@ const preMethodStack: OptionalEntryDataType = [
   false,
   [],
   [
-    DataEntryFactory.createEnum(0, PostProcessingMethodLabels.length - 1, `${AttributeNames.MethodEnumPre}`),
+    DataEntryFactory.createEnum(0, 1, `${AttributeNames.MethodEnumPre}`),
     DataEntryFactory.createFloat(1, 0.1, 100, 3, `${AttributeNames.XSpacing}`),
     DataEntryFactory.createFloat(1, 0.1, 100, 3, `${AttributeNames.YSpacing}`),
   ],
@@ -23,7 +22,7 @@ const postMethodStack: OptionalEntryDataType = [
   false,
   [],
   [
-    DataEntryFactory.createEnum(0, PostProcessingMethodLabels.length - 1, `${AttributeNames.MethodEnumPost}`),
+    DataEntryFactory.createEnum(0, 1, `${AttributeNames.MethodEnumPost}`),
     DataEntryFactory.createFloat(1, 0.001, 1000, 3, `${AttributeNames.MethodScale}`),
   ],
 ];

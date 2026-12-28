@@ -1,48 +1,33 @@
-vec3 preModulus(vec3 p, vec2 uv){
-  return vec3(mod(p.xy, uv) - uv * .5, p.z);
+const float PI = 3.14159265359;
+
+// goes from -.5 to .5 and back again, the same as mirroring every other tile
+vec2 mirrorTile(vec2 x) {
+  return .5 - abs(mod(x, 2.) - 1.);
 }
 
-vec2 alternater(vec2 pInd, vec2 pMod, vec2 uv){
-  float coorU = mod(pInd.x/uv.x, 2.);
-  float coorV = mod(pInd.y/uv.y, 2.);
-  if ((coorU == 0.) && (coorV == 0.)){
-      return pMod;
-  } else if ((coorU == 1.) && (coorV == 0.)) {
-      return vec2(uv.x - pMod.x, pMod.y);
-  } else if ((coorU == 0.) && (coorV == 1.)) {
-      return vec2(pMod.x, uv.y - pMod.y);
-  } else {
-      return vec2(uv.x - pMod.x, uv.y - pMod.y);
-  }
+vec2 roundTile(vec2 x) {
+  vec2 q = 2. * mirrorTile(x);
+  return dot(q, q) > 1e-9 ? .5 * fgSquircular(q) : vec2(0.);
 }
 
-vec3 preAlternate(vec3 p, vec2 uv){
-  vec2 pMod = mod(p.xy, uv);
-  vec2 pInd = p.xy - pMod;
-
-  pMod = alternater(pInd, pMod, uv);
-
-  return vec3(pMod - uv.xy * .5, p.z);
+// all methods map the plane into a single tile
+vec2 getTile(int method, vec2 p, vec2 size) {
+  vec2 x = p / size;
+  if (method == 0) return sin(x);
+  if (method == 1) return cos(x);
+  if (method == 2) return mod(p, size) - size * .5;
+  if (method == 3) return size * mirrorTile(x);
+  if (method == 4) return size * roundTile(x);
+  // unlike the first two, these fill the whole tile
+  if (method == 5) return size * .5 * sin(PI * (x - .5));
+  return size * .5 * cos(PI * (x - .5));
 }
 
-vec3 preScale(vec3 p, vec2 uv){
-  return vec3(p.x / uv.x, p.y / uv.y, p.z);
+bool isWave(int method) {
+  return method < 2 || method > 4;
 }
 
-vec3 preSin(vec3 p, vec2 uv){
-  return vec3(sin(vec2(p.x / uv.x, p.y / uv.y)), p.z);
-}
-
-vec3 preCos(vec3 p, vec2 uv){
-  return vec3(cos(vec2(p.x / uv.x, p.y / uv.y)), p.z);
-}
-
-vec3 preComplex(vec3 p, vec2 uv){
-  vec2 pMod = mod(p.xy, uv);
-  vec2 pInd = p.xy - pMod;
-
-  pMod = alternater(pInd, pMod, uv);
-  vec2 pXY = pMod * 2. - uv.xy;
-  pXY = fgSquircular(vec2(pXY.x / (uv.x-0.00001), pXY.y / uv.y-0.00001));
-  return vec3(pXY.x * uv.x * .5, pXY.y * uv.y *.5, p.z);
+// blending a sine and a cosine with this gain is the same as shifting the phase
+float getWaveGain(float blend) {
+  return 1. / sqrt(blend * blend + (1. - blend) * (1. - blend));
 }
