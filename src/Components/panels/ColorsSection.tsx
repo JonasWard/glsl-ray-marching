@@ -26,7 +26,7 @@ export const ColorsSection: React.FC<IColorsSectionProps> = ({ data, setData }) 
     <>
       <div className='color-list'>
         {section[AttributeNames.ColorCount].v.map((color: any, i: number) => (
-          <div key={i} className='side-panel-row' style={{ margin: 0 }}>
+          <div key={i} className='settings-row' style={{ margin: 0 }}>
             <ColorPicker label={`Colour ${i + 1}`} v={color} updateEntry={updateEntry} />
             <Button
               type='text'
@@ -42,7 +42,7 @@ export const ColorsSection: React.FC<IColorsSectionProps> = ({ data, setData }) 
       <Button block style={{ marginTop: 8 }} disabled={colors.length >= MAX_COLORS} onClick={() => setColors([...colors, colors[colors.length - 1]])}>
         Add a colour
       </Button>
-      <label className='side-panel-row'>
+      <label className='settings-row'>
         Hard edges between colours
         <Switch
           size='small'

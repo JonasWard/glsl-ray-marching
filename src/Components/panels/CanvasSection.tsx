@@ -21,7 +21,7 @@ export const CanvasSection: React.FC<ICanvasSectionProps> = ({ data, setData }) 
 
   return (
     <>
-      <label className='side-panel-row'>
+      <label className='settings-row'>
         Fill the window
         <Switch checked={isFullScreen} onChange={(s) => setViewport(AttributeNames.CanvasFullScreen, { s })} />
       </label>
@@ -42,7 +42,7 @@ export const CanvasSection: React.FC<ICanvasSectionProps> = ({ data, setData }) 
               onChange={(v) => setViewport(AttributeNames.CanvasFullScreen, { s: false, v: { [name]: v } })}
             />
           ))}
-      <div className='side-panel-group'>
+      <div className='settings-group'>
         <LabeledSlider
           label='Zoom out'
           withInput

@@ -85,9 +85,9 @@ export const LayersByHand: React.FC<IByHandProps> = ({ values, onChange }) => {
           Add a layer inside
         </Button>
       ) : null}
-      <div className='side-panel-group'>
+      <div className='settings-group'>
         {layers.length > 1 ? (
-          <div className='side-panel-row'>
+          <div className='settings-row'>
             Inner layers act
             <Segmented
               size='small'

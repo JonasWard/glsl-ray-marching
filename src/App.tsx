@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import './App.css';
 import { parserObjects } from './modelDefinition/model';
-import { SidePanels } from './Components/panels/SidePanels';
+import { Settings } from './Components/panels/Settings';
 import { DataEntry } from 'url-safe-bitpacking';
 import { useData } from './state';
 import { ThreeCanvas } from './webgl/ThreeCanvas';
@@ -70,7 +70,7 @@ export const App: React.FC = () => {
   return (
     <>
       <ThreeCanvas renderData={renderData} canvasRef={canvasRef} updateEntry={updateEntry} />
-      <SidePanels data={data} setData={setData} onDownload={downloadPNG} />
+      <Settings data={data} setData={setData} onDownload={downloadPNG} />
     </>
   );
 };

@@ -35,7 +35,7 @@ export const ExploreControls: React.FC<IExploreControlsProps> = ({ loop, offsetN
         value={getSliderForPosition(loop, state.position)}
         onChange={(v) => onChange({ [AttributeNames.LoopPosition]: getPositionForSlider(loop, v) })}
       />
-      <div className='side-panel-row'>
+      <div className='settings-row'>
         <Button size='small' aria-expanded={showSettings} onClick={() => setShowSettings(!showSettings)}>
           {showSettings ? 'Hide settings' : 'Fine-tune'}
         </Button>

@@ -38,7 +38,7 @@ export const BlendControls: React.FC<IBlendControlsProps> = ({ name, methods, va
 
   return (
     <>
-      <label className='side-panel-row'>
+      <label className='settings-row'>
         Blend with a second method
         <Switch size='small' checked={hasBlend} onChange={(s) => onChange({ [AttributeNames.Blend]: { s } })} />
       </label>
@@ -73,7 +73,7 @@ export const TransformationControls: React.FC<ITransformationControlsProps> = ({
 
   return (
     <>
-      <label className='side-panel-row'>
+      <label className='settings-row'>
         {label}
         <Switch size='small' checked={hasTransformation} onChange={(s) => onChange({ [AttributeNames.Transformation]: { s } })} />
       </label>

@@ -68,7 +68,7 @@ export const SourceSection: React.FC<ISourceSectionProps> = (props) => {
   return (
     <>
       {switchLabel ? (
-        <label className='side-panel-row'>
+        <label className='settings-row'>
           {switchLabel}
           <Switch checked={!isOff} onChange={toggle} />
         </label>

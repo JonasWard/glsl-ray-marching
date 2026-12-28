@@ -1,8 +1,7 @@
-import { Button } from 'antd';
 import { StateDataType } from 'url-safe-bitpacking';
-import React, { ReactNode, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { AiOutlineBgColors } from 'react-icons/ai';
-import { MdFileDownload, MdGrid4X4, MdOutlineFitScreen, MdOutlineLayers, MdWaves } from 'react-icons/md';
+import { MdGrid4X4, MdOutlineFitScreen, MdOutlineLayers, MdWaves } from 'react-icons/md';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import { bandsOffsetNames, layerOffsetNames, patternFromState, tilingOffsetNames } from '../../pattern/fromState';
 import { getBandsLoop, getLayerLoop, getTilingLoop } from '../../pattern/loops';
@@ -11,22 +10,21 @@ import { BandsByHand } from './BandsByHand';
 import { CanvasSection } from './CanvasSection';
 import { ColorsSection } from './ColorsSection';
 import { LayersByHand } from './LayersByHand';
-import { SidePanel } from './SidePanel';
+import { Section, SideLayout } from './SideLayout';
 import { SourceMemory, SourceSection } from './SourceSection';
 import { TilingByHand } from './TilingByHand';
 import './panels.css';
 
-type ISidePanelsProps = {
+type ISettingsProps = {
   data: StateDataType;
   setData: (data: StateDataType) => void;
   onDownload: () => void;
 };
 
-type Section = { title: string; icon: ReactNode; content: () => ReactNode };
-
-export const SidePanels: React.FC<ISidePanelsProps> = ({ data, setData, onDownload }) => {
-  const [openTitle, setOpenTitle] = useState<string | undefined>('Pattern');
-  // lives here, because a section is removed when its panel closes
+export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }) => {
+  const [currentTitle, setCurrentTitle] = useState('Pattern');
+  const [isOpen, setIsOpen] = useState(true);
+  // lives here, because a section is removed when it closes
   const memory = useRef<{ [title: string]: SourceMemory }>({ Pattern: {}, Tiling: {}, Bands: {} }).current;
   const shared = { data, setData };
 
@@ -87,29 +85,13 @@ export const SidePanels: React.FC<ISidePanelsProps> = ({ data, setData, onDownlo
     { title: 'Colours', icon: <AiOutlineBgColors size={22} />, content: () => <ColorsSection {...shared} /> },
     { title: 'Canvas', icon: <MdOutlineFitScreen size={22} />, content: () => <CanvasSection {...shared} /> },
   ];
-  const open = sections.find(({ title }) => title === openTitle);
+  const current = sections.find(({ title }) => title === currentTitle)!;
+  const open = (title: string) => {
+    setCurrentTitle(title);
+    setIsOpen(true);
+  };
 
   return (
-    <>
-      <nav className='side-column' aria-label='Settings'>
-        {sections.map(({ title, icon }) => (
-          <Button
-            key={title}
-            type={title === openTitle ? 'primary' : 'default'}
-            aria-label={title}
-            aria-expanded={title === openTitle}
-            title={title}
-            icon={icon}
-            onClick={() => setOpenTitle(title === openTitle ? undefined : title)}
-          />
-        ))}
-        <Button aria-label='Download image' title='Download image' icon={<MdFileDownload size={22} />} onClick={onDownload} />
-      </nav>
-      {open ? (
-        <SidePanel title={open.title} onClose={() => setOpenTitle(undefined)}>
-          {open.content()}
-        </SidePanel>
-      ) : null}
-    </>
+    <SideLayout sections={sections} current={current} isOpen={isOpen} onOpen={open} onClose={() => setIsOpen(false)} onDownload={onDownload} />
   );
 };
