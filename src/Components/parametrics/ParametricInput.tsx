@@ -10,7 +10,7 @@ const displayTypeMap = {
   [AttributeNames.Viewport]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
   [AttributeNames.PostProcessingMethods]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
   [AttributeNames.PreProcessingMethods]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
-  [AttributeNames.Source]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
+  [AttributeNames.Source]: DisplayType.HIDDEN,
   [AttributeNames.Shmuck]: shouldUseDrawer() ? DisplayType.DRAWER : DisplayType.POPOVER,
 };
 
