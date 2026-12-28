@@ -60,8 +60,28 @@ export const patternFromState = (state: any): Pattern => {
 
   return {
     ...getSource(source),
-    pre: pre.s ? { method: pre.v[AttributeNames.MethodEnumPre], spacing: [pre.v[AttributeNames.XSpacing], pre.v[AttributeNames.YSpacing]] } : undefined,
-    post: post.s ? { method: post.v[AttributeNames.MethodEnumPost], scale: post.v[AttributeNames.MethodScale] } : undefined,
+    tiling: pre.s
+      ? {
+          method: pre.v[AttributeNames.MethodEnumPre],
+          blendMethod: pre.v[AttributeNames.MethodEnumPre],
+          blend: 0,
+          strength: 1,
+          size: [pre.v[AttributeNames.XSpacing], pre.v[AttributeNames.YSpacing]],
+          rotation: 0,
+          stretch: [0, 0],
+          shift: [0, 0],
+        }
+      : undefined,
+    bands: post.s
+      ? {
+          method: post.v[AttributeNames.MethodEnumPost],
+          blendMethod: post.v[AttributeNames.MethodEnumPost],
+          blend: 0,
+          strength: 1,
+          scale: post.v[AttributeNames.MethodScale],
+          phase: 0,
+        }
+      : undefined,
     origin: [origin[AttributeNames.X], origin[AttributeNames.Y], origin[AttributeNames.Z]],
     zoom: viewport[AttributeNames.MousePosition][AttributeNames.ZoomLevel],
     rotation: viewport[AttributeNames.MousePosition][AttributeNames.Rotation],

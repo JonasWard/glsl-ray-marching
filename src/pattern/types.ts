@@ -25,6 +25,38 @@ export enum Nesting {
   Even,
 }
 
+/** Folds the space before the pattern is drawn in it */
+export type Tiling = {
+  /** index into `preProcessingMethods` */
+  method: number;
+  blendMethod: number;
+  blend: number;
+  /** 0: no effect */
+  strength: number;
+  /** of one tile */
+  size: [number, number];
+  /** degrees, of the grid. The pattern inside the tiles does not turn */
+  rotation: number;
+  /** octaves, of the grid */
+  stretch: [number, number];
+  /** in tiles */
+  shift: [number, number];
+};
+
+/** Turns the smooth result into stripes */
+export type Bands = {
+  /** index into `postProcessingMethods` */
+  method: number;
+  blendMethod: number;
+  blend: number;
+  /** 0: no effect */
+  strength: number;
+  /** the smaller the scale, the more bands */
+  scale: number;
+  /** degrees */
+  phase: number;
+};
+
 export type Color = Triple;
 
 export type Pattern = {
@@ -32,8 +64,8 @@ export type Pattern = {
   contrast: number;
   /** outermost layer first */
   layers: Layer[];
-  pre?: { method: number; spacing: [number, number] };
-  post?: { method: number; scale: number };
+  tiling?: Tiling;
+  bands?: Bands;
   origin: Triple;
   zoom: number;
   /** degrees */

@@ -1,5 +1,5 @@
 import { MethodNames, mainMethods } from '../modelDefinition/types/methodSemantics';
-import { Layer } from './types';
+import { Layer, Tiling } from './types';
 
 /** standard deviation of each method, used to keep the contrast while blending two of them */
 const DEVIATION: { [name: string]: number } = {
@@ -42,4 +42,12 @@ export const getLayerMatrix = ({ rotation, stretch }: Layer): number[] => {
   ];
   const scale = [2 ** stretch[0], 2 ** stretch[1], 2 ** (-stretch[0] - stretch[1])];
   return [0, 1, 2].flatMap((column) => [0, 1, 2].map((row) => scale[row] * rows[row][column]));
+};
+
+/** stretch * rotation of the tiling grid and its inverse, both as column-major 2x2 matrices */
+export const getGridMatrix = ({ rotation, stretch }: Tiling): { matrix: number[]; inverse: number[] } => {
+  const angle = (rotation * Math.PI) / 180;
+  const [c, s] = [Math.cos(angle), Math.sin(angle)];
+  const [x, y] = stretch.map((v) => 2 ** v);
+  return { matrix: [x * c, y * s, -x * s, y * c], inverse: [c / x, -s / x, s / y, c / y] };
 };

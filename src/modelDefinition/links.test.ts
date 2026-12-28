@@ -49,9 +49,13 @@ describe('version 0 links', () => {
       expect(pattern.discreteGradient).toBe(old.Shmuck['Discrete Gradient']);
 
       const { v: pre, s: hasPre } = old.Methods['PreProcessing Methods'];
-      expect(pattern.pre).toEqual(hasPre ? { method: pre.MethodEnumPre, spacing: [pre['X Spacing'], pre['Y Spacing']] } : undefined);
+      expect(pattern.tiling && [pattern.tiling.method, pattern.tiling.strength, pattern.tiling.size]).toEqual(
+        hasPre ? [pre.MethodEnumPre, 1, [pre['X Spacing'], pre['Y Spacing']]] : undefined
+      );
       const { v: post, s: hasPost } = old.Methods['PostProcessing Methods'];
-      expect(pattern.post).toEqual(hasPost ? { method: post.MethodEnumPost, scale: post.MethodScale } : undefined);
+      expect(pattern.bands && [pattern.bands.method, pattern.bands.strength, pattern.bands.scale]).toEqual(
+        hasPost ? [post.MethodEnumPost, 1, post.MethodScale] : undefined
+      );
     })
   );
 
