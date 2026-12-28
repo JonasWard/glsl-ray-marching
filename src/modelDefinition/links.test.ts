@@ -1,9 +1,11 @@
 import { describe, expect, test } from 'bun:test';
 import { patternFromState } from '../pattern/fromState';
 import { Nesting } from '../pattern/types';
+import { convertVersion1 } from './convertVersion1';
 import { parseLink } from './parseLink';
-import { CURRENT_VERSION, parserObjects } from './model';
+import { createState, CURRENT_VERSION, parserObjects } from './model';
 import { getValues, setValues } from './stateValues';
+import { SourceType } from './types/sourceType';
 
 /** the library returns values such as 0.7000000000000001 */
 const rounded = (value: any) => JSON.parse(JSON.stringify(value ?? null, (_, v) => (typeof v === 'number' ? Number(v.toFixed(6)) : v)));
@@ -27,6 +29,24 @@ const version0Links: { [name: string]: string } = {
   postCos: 'C9KEPShD0oQ4Q4Q4QAAAHzvofQIAPn4AMeWJYWH_AAD_AAC5sbH_AAAkCgrRURo',
   view: 'C9KEPShD0oREw4Q4QKaASWvofQCAXbixLCw_4AAf4AAXNjY_4AAEgUFaKiNA',
   disc: 'C9KEPShD0oQ4Q4Q4QAAAHzvofQUAXbkAPnViWFh_wAA_wAAubGx_wAAJAoK0VEa',
+};
+
+const version1Links: { [name: string]: string } = {
+  v1default: 'G9KEPShD0oQAAAHzgBhqGRkZGQGAIKWAPUP_-3H_5J5zIpW',
+  ex48: 'G9KEPShD0oQAAAHzgC7gGRkZGQGAIKWAPUP_-3H_5J5zIpW',
+  ex70: 'G9KEPShD0oQAAAHzgERcIxkeEYGAIKWAPUP_-3H_5J5zIpW',
+  ex0: 'G9KEPShD0oQAAAHzgAAAGRkZGQGAIKWAPUP_-3H_5J5zIpW',
+  hand33: 'G9KEPShD0oQAAAHztIgAKZ_RPzzmTT71Yw16KY2GqMNNIA5b9GfPTBE7WzW1oQc0YaOw0yADXBrR89RRUaAVutuCWlhrjDWQYAgpYA9Q__7cf_knnMilY',
+  hand62: 'G9KEPShD0oQAAAHztIgAMr_ReU0YCRedGQX3Xx2LAsRuQBDIoE5TRfBGRUZxfJfSYWGvfwgEDQERlNGb0XvRjJ9V8tk-y_7wYAgpYA9Q__7cf_knnMilY',
+  pre0: 'G9KEPShD0oQAAAHzgAu4GRkZGSAImAK8DAEFLAHqH__bj_8k85kUr',
+  pre1: 'G9KEPShD0oQAAAHzgAu4GRkZGSQEsAcIDAEFLAHqH__bj_8k85kUr',
+  pre2: 'G9KEPShD0oQAAAHzgAu4GRkZGSgO2AV4DAEFLAHqH__bj_8k85kUr',
+  pre3: 'G9KEPShD0oQAAAHzgAu4GRkZGSwMgAiYDAEFLAHqH__bj_8k85kUr',
+  pre4: 'G9KEPShD0oQAAAHzgAu4GRkZGTASwAdsDAEFLAHqH__bj_8k85kUr',
+  post0: 'G9KEPShD0oQAAAHzgAu4GRkZGRAASowBBSwB6h__24__JPOZFKw',
+  post1: 'G9KEPShD0oQAAAHzgAu4GRkZGRgAlYwBBSwB6h__24__JPOZFKw',
+  both: 'G9KEPShD0oQAAAHzgBhqGRkZGSwZAAoowAMcYAgpYA9Q__7cf_knnMilY',
+  view1: 'G9R4POnD0YoKaANRgBOIGRkZGQGAIKWAPUP_-3H_5J5zIpW',
 };
 
 describe('version 0 links', () => {
@@ -58,15 +78,46 @@ describe('version 0 links', () => {
       );
     })
   );
+});
 
-  test('are read as the current version and stay the same from then on', () =>
-    Object.values(version0Links).forEach((link) => {
-      const state = parseLink(link);
-      const converted = parserObjects.stringify(state);
-      expect(getValues(state).version).toBe(CURRENT_VERSION);
-      expect(rounded(getValues(parseLink(converted)))).toEqual(rounded(getValues(state)));
-      expect(parserObjects.stringify(parseLink(converted))).toBe(converted);
-    }));
+describe('version 1 links', () => {
+  Object.entries(version1Links).forEach(([name, link]) =>
+    test(`${name} keeps all its settings`, () => {
+      const old = rounded(getValues(parserObjects.parser(link)));
+      const state = rounded(getValues(parseLink(link)));
+
+      expect(old.version).toBe(1);
+      ['Viewport', 'Pattern Source', 'Shmuck'].forEach((section) => expect(state[section]).toEqual(old[section]));
+
+      const { v: pre, s: hasPre } = old.Methods['PreProcessing Methods'];
+      expect(state.Tiling.s).toBe(hasPre ? SourceType.Manual : SourceType.Off);
+      if (hasPre) expect(state.Tiling.v).toMatchObject({ ...pre, Strength: 1 });
+      const { v: post, s: hasPost } = old.Methods['PostProcessing Methods'];
+      expect(state.Bands.s).toBe(hasPost ? SourceType.Manual : SourceType.Off);
+      if (hasPost) expect(state.Bands.v).toMatchObject({ ...post, Strength: 1, Phase: 0 });
+    })
+  );
+
+  test('with a canvas that is too large get the largest one there is', () => {
+    const state = setValues(createState(1), { Viewport: { 'Canvas Full Screen': { s: false, v: { 'Canvas Width': 4200, 'Canvas Height': 300 } } } });
+    const converted: any = getValues(convertVersion1(state));
+    expect(converted.Viewport['Canvas Full Screen'].v).toEqual({ 'Canvas Width': 4096, 'Canvas Height': 300 });
+  });
+});
+
+test('old links are read as the current version and stay the same from then on', () =>
+  Object.values({ ...version0Links, ...version1Links }).forEach((link) => {
+    const state = parseLink(link);
+    const converted = parserObjects.stringify(state);
+    expect(getValues(state).version).toBe(CURRENT_VERSION);
+    expect(rounded(getValues(parseLink(converted)))).toEqual(rounded(getValues(state)));
+    expect(parserObjects.stringify(parseLink(converted))).toBe(converted);
+  }));
+
+test.each([1, 2, 1080, 4095, 4096])('a canvas of %d pixels can be stored', (size) => {
+  const canvas = { s: false, v: { 'Canvas Width': size, 'Canvas Height': size } };
+  const link = parserObjects.stringify(setValues(parserObjects.parser(), { Viewport: { 'Canvas Full Screen': canvas } }));
+  expect(getValues(parseLink(link)).Viewport['Canvas Full Screen']).toEqual(canvas);
 });
 
 test('setValues rounds to what a link can store', () => {
