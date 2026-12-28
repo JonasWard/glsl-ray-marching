@@ -4,6 +4,8 @@ import React from 'react';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import { getValues, setValues } from '../../modelDefinition/stateValues';
 import { SourceType } from '../../modelDefinition/types/sourceType';
+import { ExploreState } from '../../pattern/explore';
+import { toExploreState } from '../../pattern/fromState';
 import { BaseLoop } from '../../pattern/loops/types';
 import { ExploreControls } from './ExploreControls';
 
@@ -15,6 +17,8 @@ export type IByHandProps = {
 /** What a section looked like before the user switched to something else */
 export type SourceMemory = {
   explore?: any;
+  /** what explore got turned into, as long as it is not edited explore can go back to where it was */
+  untouched?: string;
   /** only valid as long as explore is not touched */
   manual?: { values: any; explore: string };
   beforeOff?: { s: SourceType; v: any };
@@ -32,29 +36,42 @@ type ISourceSectionProps = {
   startPosition: number;
   /** settings by hand that give the image that is on screen */
   getManualValues: () => { [name: string]: any };
+  /** the spot on this loop that looks the most like the settings by hand */
+  findClosest: (loop: number, last?: ExploreState<string>) => ExploreState<string>;
   ByHand: React.FC<IByHandProps>;
   /** label for the switch, without it the section is always on */
   switchLabel?: string;
 };
 
 export const SourceSection: React.FC<ISourceSectionProps> = (props) => {
-  const { data, setData, attribute, memory, getLoop, offsetNames, startLoop = 0, startPosition, getManualValues, ByHand, switchLabel } = props;
+  const { data, setData, attribute, memory, getLoop, offsetNames, startLoop = 0, startPosition, getManualValues, findClosest, ByHand, switchLabel } = props;
   const source = getValues(data[attribute]);
   const isOff = source.s === SourceType.Off;
   const withSource = (s: SourceType, v?: any) => setValues(data, { [attribute]: { s, v } });
   const startValues = { [AttributeNames.Loop]: startLoop, [AttributeNames.LoopPosition]: startPosition };
 
+  const getClosestValues = () => {
+    const last = memory.explore;
+    if (last && memory.untouched === JSON.stringify(source.v)) return last;
+    const loop = last?.[AttributeNames.Loop] ?? startLoop;
+    const { position, offsets } = findClosest(loop, last && toExploreState(last, offsetNames));
+    const offsetValues = Object.entries(offsetNames).map(([setting, name]) => [name, offsets[setting]]);
+    return { [AttributeNames.Loop]: loop, [AttributeNames.LoopPosition]: position, ...Object.fromEntries(offsetValues) };
+  };
+
   const switchTo = (type: SourceType) => {
     if (type === source.s) return;
     if (type === SourceType.Explore) {
-      const next = withSource(type, memory.explore ?? startValues);
+      const next = withSource(type, getClosestValues());
       memory.manual = { values: source.v, explore: JSON.stringify(getValues(next[attribute]).v) };
       return setData(next);
     }
     memory.explore = source.v;
     // continues from what is on screen, unless the user only had a look at explore
     const { values, explore } = memory.manual ?? {};
-    setData(withSource(type, explore === JSON.stringify(source.v) ? values : getManualValues()));
+    const next = withSource(type, explore === JSON.stringify(source.v) ? values : getManualValues());
+    memory.untouched = JSON.stringify(getValues(next[attribute]).v);
+    setData(next);
   };
 
   const toggle = (isOn: boolean) => {

@@ -3,6 +3,7 @@ import React, { useRef, useState } from 'react';
 import { AiOutlineBgColors } from 'react-icons/ai';
 import { MdGrid4X4, MdOutlineFitScreen, MdOutlineLayers, MdWaves } from 'react-icons/md';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
+import { findClosestBands, findClosestLayers, findClosestTiling } from '../../pattern/closest';
 import { bandsOffsetNames, layerOffsetNames, patternFromState, tilingOffsetNames } from '../../pattern/fromState';
 import { bandsLoops, getBandsLoop, getLayerLoop, getTilingLoop } from '../../pattern/loops';
 import { bandsToValues, layersToValues, tilingToValues } from '../../pattern/toState';
@@ -48,6 +49,7 @@ export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }
           offsetNames={layerOffsetNames}
           startPosition={25}
           getManualValues={() => layersToValues(patternFromState(data))}
+          findClosest={(loop, last) => findClosestLayers(getLayerLoop(loop), patternFromState(data).layers, last)}
           ByHand={LayersByHand}
         />
       ),
@@ -65,6 +67,7 @@ export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }
           offsetNames={tilingOffsetNames}
           startPosition={36}
           getManualValues={() => tilingToValues(patternFromState(data).tiling!)}
+          findClosest={(loop, last) => findClosestTiling(getTilingLoop(loop), patternFromState(data).tiling!, last)}
           ByHand={TilingByHand}
           switchLabel='Repeat the pattern in tiles'
         />
@@ -85,6 +88,7 @@ export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }
             startLoop={bandsLoops.length - 1}
             startPosition={30}
             getManualValues={() => bandsToValues(patternFromState(data).bands!)}
+            findClosest={(loop, last) => findClosestBands(getBandsLoop(loop), patternFromState(data).bands!, last)}
             ByHand={BandsByHand}
             switchLabel='Turn the pattern into bands'
           />
