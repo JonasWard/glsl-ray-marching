@@ -1,7 +1,7 @@
 import { MethodNames } from '../../modelDefinition/types/methodSemantics';
 import { LayerLoop } from './types';
+import { wave } from './waves';
 
-const wave = (u: number) => 0.5 - 0.5 * Math.cos(2 * Math.PI * u);
 /** runs the waves faster in the middle of the loop and slower at the ends */
 const warp = (u: number) => u - (0.8 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
 /** makes the waves taller in the middle of the loop */

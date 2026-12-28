@@ -32,3 +32,29 @@ export type LayerLoop = BaseLoop<LayerSetting> & {
   /** three layers each, outermost first */
   presets: PresetLayer[][];
 };
+
+export type TilingSetting = 'strength' | 'size' | 'distortion';
+
+export type TilingPreset = {
+  method: MethodNames;
+  /** octaves the tiles of this preset are larger than others, along x and y */
+  octaves: number[];
+  /** radians at full distortion */
+  rotation: number;
+  /** octaves along x at full distortion, y gets the opposite */
+  stretch: number;
+};
+
+export type TilingLoop = BaseLoop<TilingSetting> & {
+  /** size of a tile when the size setting is 0 and 1 */
+  sizes: [number, number];
+  presets: TilingPreset[];
+};
+
+export type BandsSetting = 'strength' | 'density';
+
+export type BandsLoop = BaseLoop<BandsSetting> & {
+  /** octaves the bands get denser when the density goes from 0 to 1 */
+  densityOctaves: number;
+  presets: MethodNames[];
+};
