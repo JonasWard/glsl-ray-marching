@@ -6,7 +6,7 @@ import { getExploreLayers } from './exploreLayers';
 import { patternFromState } from './fromState';
 import { getBlendGains, getLayerMatrix } from './layerMath';
 import { layerLoops } from './loops';
-import { manualValuesFromPattern } from './toState';
+import { layersToValues } from './toState';
 import { Layer } from './types';
 
 /** the library returns values such as 0.7000000000000001 */
@@ -52,7 +52,7 @@ layerLoops.forEach((loop, index) =>
       positions.forEach((position) => {
         const explore = setValues(parserObjects.parser(), { 'Pattern Source': { s: 0, v: { Loop: index, 'Loop Position': position, 'Misalignment Offset': 1 } } });
         const pattern = patternFromState(explore);
-        const manual = setValues(explore, { 'Pattern Source': { s: 1, v: manualValuesFromPattern(pattern) } } as any);
+        const manual = setValues(explore, { 'Pattern Source': { s: 1, v: layersToValues(pattern) } } as any);
         const result = patternFromState(manual);
         const link = parserObjects.stringify(manual);
 

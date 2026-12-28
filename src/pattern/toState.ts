@@ -28,7 +28,7 @@ const valuesFromLayer = ({ type, scale, amount, blendType, blend, rotation, stre
 };
 
 /** The manual settings that give the same image as this pattern */
-export const manualValuesFromPattern = ({ nesting, contrast, layers }: Pattern) => ({
+export const layersToValues = ({ nesting, contrast, layers }: Pattern) => ({
   [AttributeNames.Nesting]: nesting,
   [AttributeNames.Contrast]: contrast,
   [AttributeNames.Layers]: { s: layers.length, v: layers.map(valuesFromLayer) },

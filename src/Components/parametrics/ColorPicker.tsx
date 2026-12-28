@@ -3,6 +3,7 @@ import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import React from 'react';
 
 type IColorPickerProps = {
+  label?: string;
   v: { [AttributeNames.R]: IntDataEntry; [AttributeNames.G]: IntDataEntry; [AttributeNames.B]: IntDataEntry };
   updateEntry: (dataEntry: IntDataEntry | DataEntry[]) => void;
 };
@@ -20,7 +21,7 @@ const hexToRgb = (s: string): [number, number, number] => {
   return [r, g, b];
 };
 
-export const ColorPicker: React.FC<IColorPickerProps> = ({ v, updateEntry }) => {
+export const ColorPicker: React.FC<IColorPickerProps> = ({ label, v, updateEntry }) => {
   const updateValues = (e: any) => {
     if (!e.target.value) return;
 
@@ -33,5 +34,5 @@ export const ColorPicker: React.FC<IColorPickerProps> = ({ v, updateEntry }) => 
     if (valuesToUpdate.length) updateEntry(valuesToUpdate);
   };
 
-  return <input value={rgbToHex(v[AttributeNames.R].value, v[AttributeNames.G].value, v[AttributeNames.B].value)} onChange={updateValues} type='color' />;
+  return <input aria-label={label} value={rgbToHex(v[AttributeNames.R].value, v[AttributeNames.G].value, v[AttributeNames.B].value)} onChange={updateValues} type='color' />;
 };

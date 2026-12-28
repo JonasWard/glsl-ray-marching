@@ -1,0 +1,93 @@
+.side-column {
+  position: fixed;
+  left: max(10px, env(safe-area-inset-left));
+  top: max(10px, env(safe-area-inset-top));
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.side-column .ant-btn {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+}
+
+.side-panel {
+  position: fixed;
+  left: calc(max(10px, env(safe-area-inset-left)) + 50px);
+  top: max(10px, env(safe-area-inset-top));
+  box-sizing: border-box;
+  width: min(360px, calc(100vw - 70px));
+  max-height: calc(100svh - 20px);
+  overflow-y: auto;
+  padding: 0 14px 12px;
+  border-radius: 8px;
+  background-color: #ffffffe6;
+}
+
+/* keeps the pattern visible on a phone */
+@media (max-width: 600px) {
+  .side-panel {
+    max-height: 52svh;
+  }
+}
+
+.side-panel-title {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin: 0 -14px 6px;
+  padding: 8px 8px 8px 14px;
+  background-color: #ffffff;
+}
+
+.side-panel-title h2 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.side-panel-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  margin: 6px 0;
+}
+
+.side-panel details,
+.side-panel-group {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid #00000026;
+}
+
+.side-panel summary {
+  padding: 4px 0;
+  cursor: pointer;
+}
+
+.labeled-slider {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+}
+
+.labeled-slider.with-input {
+  grid-template-columns: 76px minmax(0, 1fr) 80px;
+}
+
+.color-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.color-list input[type='color'] {
+  flex: 1;
+  height: 32px;
+}

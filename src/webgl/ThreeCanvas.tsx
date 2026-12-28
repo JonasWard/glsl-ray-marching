@@ -53,6 +53,8 @@ export const ThreeCanvas: React.FC<{
 }> = ({ canvasRef, updateEntry, renderData }) => {
   const data = useData((s) => s.data);
 
+  const isFullScreen = (data[AttributeNames.Viewport] as any)[AttributeNames.CanvasFullScreen].s.value;
+
   const [width, setWidth] = useState('100%');
   const [height, setHeight] = useState('100%');
 
@@ -103,6 +105,8 @@ export const ThreeCanvas: React.FC<{
       key='threejs-canvas'
       ref={canvasRef}
       orthographic
+      // with a fixed size, one pixel of the canvas is one pixel of the image
+      dpr={isFullScreen ? [1, 2] : 1}
       camera={{ zoom: 100, position: [0, 0, 1] }}
       style={{ width, height }}
     >
