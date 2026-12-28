@@ -1,13 +1,11 @@
 import { Canvas } from '@react-three/fiber';
-import React, { LegacyRef, useEffect, useRef, useState } from 'react';
+import React, { LegacyRef, useEffect, useMemo, useState } from 'react';
 import { useData } from '../state';
 import { AttributeNames } from '../modelDefinition/enums/attributeNames';
-import { parserObjects } from '../modelDefinition/model';
-import { ShaderMaterial } from 'three';
-import { getFragmentShader } from './shaderConstructor';
+import { patternFromState } from '../pattern/fromState';
+import { fragmentShader, getUniformValues } from './shaderConstructor';
 import vsSource from 'src/Shaders/tpmsVertexShader.glsl?raw';
-import { DataEntry } from 'url-safe-bitpacking';
-import { Version0Type } from '../modelDefinition/types/version0.generatedType';
+import { DataEntry, StateDataType } from 'url-safe-bitpacking';
 
 const size = 1000;
 
@@ -31,22 +29,19 @@ const uvs = new Float32Array([
   -size, -size
 ]);
 
-const Plane = (...props: any) => {
-  const fShader = getFragmentShader(props[0].data);
-
-  const materialRef = useRef<ShaderMaterial>(null);
-
-  useEffect(() => {
-    if (materialRef.current) materialRef.current.needsUpdate = true;
-  }, [props[0].data]);
+const Plane: React.FC<{ data: StateDataType }> = ({ data }) => {
+  const values = useMemo(() => getUniformValues(patternFromState(data)), [data]);
+  // the material has to keep the same uniforms object, only the values in it change
+  const uniforms = useMemo(() => Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { value }])), []);
+  Object.entries(values).forEach(([name, value]) => (uniforms[name].value = value));
 
   return (
-    <mesh scale={props[0].scale} rotateZ={props[0].rotation} {...props}>
+    <mesh>
       <bufferGeometry>
         <bufferAttribute attach='attributes-position' count={6} array={vertices} itemSize={3} />
         <bufferAttribute attach='attributes-uv' count={6} array={uvs} itemSize={2} />
       </bufferGeometry>
-      <shaderMaterial needsUpdate={true} ref={materialRef} fragmentShader={fShader} vertexShader={vsSource} />
+      <shaderMaterial uniforms={uniforms} fragmentShader={fragmentShader} vertexShader={vsSource} />
     </mesh>
   );
 };
@@ -54,7 +49,7 @@ const Plane = (...props: any) => {
 export const ThreeCanvas: React.FC<{
   canvasRef: LegacyRef<HTMLCanvasElement>;
   updateEntry: (update: DataEntry | DataEntry[]) => void;
-  renderData: Version0Type;
+  renderData: StateDataType;
 }> = ({ canvasRef, updateEntry, renderData }) => {
   const data = useData((s) => s.data);
 

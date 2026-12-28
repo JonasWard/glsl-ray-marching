@@ -1,0 +1,31 @@
+import { MethodNames } from '../../modelDefinition/types/methodSemantics';
+import { Triple } from '../types';
+
+export const settingNames = ['complexity', 'intensity', 'distortion', 'misalignment'] as const;
+export type SettingName = (typeof settingNames)[number];
+/** all between 0 and 1 */
+export type Settings = { [name in SettingName]: number };
+
+export type PresetLayer = {
+  method: MethodNames;
+  /** how far the scale rises above the lowest scale of the layer at full intensity */
+  octaves: number;
+  /** rotation vector in radians at full distortion */
+  rotation: number[];
+  /** octaves along x and y at full distortion */
+  stretch: number[];
+  /** direction and distance of the center at full misalignment, relative to the size of the pattern */
+  center: number[];
+};
+
+export type Loop = {
+  contrast: number;
+  lowScales: Triple;
+  centerReach: Triple;
+  /** the value of each setting along the loop, u goes from 0 to 1 */
+  settings: { [name in SettingName]: (u: number) => number };
+  /** three layers each, outermost first */
+  presets: PresetLayer[][];
+  /** loop positions (0 - 100) at even steps of the explore slider, spaced so the image changes at an even speed */
+  pace: number[];
+};

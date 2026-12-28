@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import './App.css';
 import { parserObjects } from './modelDefinition/model';
 import { ParametricInput } from './Components/parametrics/ParametricInput';
+import { PatternPanel } from './Components/pattern/PatternPanel';
 import { DataEntry } from 'url-safe-bitpacking';
 import { versionEnumSemantics } from './modelDefinition/types/semantics';
 import { useData } from './state';
@@ -10,9 +11,9 @@ import { useParams } from 'react-router-dom';
 import { Button, message } from 'antd';
 import { LiaFileDownloadSolid } from 'react-icons/lia';
 import { useDebounce } from 'use-debounce';
-import { Version0Type } from './modelDefinition/types/version0.generatedType';
+import { parseLink } from './modelDefinition/convertVersion0';
 
-const defaultState = 'C9KEPShD0oQ4Q4Q4QAAAGuPofRAOEAcIgBCpQDnoLEsLD_gAB_gABc2Nj_gAASBQVoqI0';
+const defaultState = 'G9KEPShD0oQAAAHzgBhqGRkZGQGAIKWAPUP_-3H_5J5zIpW';
 
 const isIOS = () => {
   return (
@@ -26,6 +27,7 @@ export const App: React.FC = () => {
   const { stateString } = useParams();
   const [renderData] = useDebounce(useData.getState().data, isIOS() ? 50 : 0);
   const data = useData((s) => s.data);
+  const setData = useData((s) => s.setData);
   const updateEntry = useData((s) => s.updateDataEntry);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -40,7 +42,7 @@ export const App: React.FC = () => {
 
     if (stateString) {
       try {
-        useData.getState().setData(parserObjects.parser(stateString));
+        useData.getState().setData(parseLink(stateString));
       } catch (e) {
         try {
           useData.getState().setData(parserObjects.parser(defaultState));
@@ -70,8 +72,9 @@ export const App: React.FC = () => {
 
   return (
     <>
-      <ThreeCanvas renderData={renderData as any as Version0Type} canvasRef={canvasRef} updateEntry={updateEntry} />
+      <ThreeCanvas renderData={renderData} canvasRef={canvasRef} updateEntry={updateEntry} />
       <ParametricInput data={data} updateEntry={updateEntry} versionEnumSemantics={versionEnumSemantics} />
+      <PatternPanel data={data} setData={setData} />
       <Button style={{ position: 'fixed', top: '15px', right: '15px' }} onClick={downloadPNG}>
         <LiaFileDownloadSolid style={{ position: 'absolute', width: 20, height: 20 }} size={16} />
       </Button>

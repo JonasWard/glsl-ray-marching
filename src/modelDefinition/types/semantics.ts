@@ -6,6 +6,7 @@ import { MainMethodLabels, PostProcessingMethodLabels, PreProcessingMethodLabels
 export const versionEnumSemantics: EnumSemantics = {
   [AttributeNames.Version]: Versions,
   [AttributeNames.MethodEnumMain]: MainMethodLabels,
+  [AttributeNames.MethodEnumBlend]: MainMethodLabels,
   [AttributeNames.MethodEnumPost]: PostProcessingMethodLabels,
   [AttributeNames.MethodEnumPre]: PreProcessingMethodLabels,
 };
