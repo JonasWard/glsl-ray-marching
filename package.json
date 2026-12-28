@@ -30,7 +30,8 @@
     "deploy": "gh-pages -d build",
     "dev": "bunx --bun vite --host",
     "build": "vite build --mode production",
-    "serve": "vite preview"
+    "serve": "vite preview",
+    "test": "bun test"
   },
   "eslintConfig": {
     "extends": [
