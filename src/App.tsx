@@ -10,9 +10,9 @@ import { useParams } from 'react-router-dom';
 import { Button, message } from 'antd';
 import { LiaFileDownloadSolid } from 'react-icons/lia';
 import { useDebounce } from 'use-debounce';
-import { Version0Type } from './modelDefinition/types/version0.generatedType';
+import { parseLink } from './modelDefinition/convertVersion0';
 
-const defaultState = 'C9KEPShD0oQ4Q4Q4QAAAGuPofRAOEAcIgBCpQDnoLEsLD_gAB_gABc2Nj_gAASBQVoqI0';
+const defaultState = 'G9KEPShD0oQAAAHzgBhqGRkZGQGAIKWAPUP_-3H_5J5zIpW';
 
 const isIOS = () => {
   return (
@@ -40,7 +40,7 @@ export const App: React.FC = () => {
 
     if (stateString) {
       try {
-        useData.getState().setData(parserObjects.parser(stateString));
+        useData.getState().setData(parseLink(stateString));
       } catch (e) {
         try {
           useData.getState().setData(parserObjects.parser(defaultState));
@@ -70,7 +70,7 @@ export const App: React.FC = () => {
 
   return (
     <>
-      <ThreeCanvas renderData={renderData as any as Version0Type} canvasRef={canvasRef} updateEntry={updateEntry} />
+      <ThreeCanvas renderData={renderData} canvasRef={canvasRef} updateEntry={updateEntry} />
       <ParametricInput data={data} updateEntry={updateEntry} versionEnumSemantics={versionEnumSemantics} />
       <Button style={{ position: 'fixed', top: '15px', right: '15px' }} onClick={downloadPNG}>
         <LiaFileDownloadSolid style={{ position: 'absolute', width: 20, height: 20 }} size={16} />

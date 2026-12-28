@@ -5,8 +5,7 @@ import { AttributeNames } from '../modelDefinition/enums/attributeNames';
 import { patternFromState } from '../pattern/fromState';
 import { fragmentShader, getUniformValues } from './shaderConstructor';
 import vsSource from 'src/Shaders/tpmsVertexShader.glsl?raw';
-import { DataEntry } from 'url-safe-bitpacking';
-import { Version0Type } from '../modelDefinition/types/version0.generatedType';
+import { DataEntry, StateDataType } from 'url-safe-bitpacking';
 
 const size = 1000;
 
@@ -30,7 +29,7 @@ const uvs = new Float32Array([
   -size, -size
 ]);
 
-const Plane: React.FC<{ data: Version0Type }> = ({ data }) => {
+const Plane: React.FC<{ data: StateDataType }> = ({ data }) => {
   const values = useMemo(() => getUniformValues(patternFromState(data)), [data]);
   // the material has to keep the same uniforms object, only the values in it change
   const uniforms = useMemo(() => Object.fromEntries(Object.entries(values).map(([name, value]) => [name, { value }])), []);
@@ -50,7 +49,7 @@ const Plane: React.FC<{ data: Version0Type }> = ({ data }) => {
 export const ThreeCanvas: React.FC<{
   canvasRef: LegacyRef<HTMLCanvasElement>;
   updateEntry: (update: DataEntry | DataEntry[]) => void;
-  renderData: Version0Type;
+  renderData: StateDataType;
 }> = ({ canvasRef, updateEntry, renderData }) => {
   const data = useData((s) => s.data);
 
