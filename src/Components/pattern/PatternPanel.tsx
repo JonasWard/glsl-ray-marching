@@ -3,7 +3,7 @@ import { StateDataType } from 'url-safe-bitpacking';
 import React, { useRef } from 'react';
 import { AttributeNames } from '../../modelDefinition/enums/attributeNames';
 import { getValues, setValues } from '../../modelDefinition/stateValues';
-import { SourceType } from '../../modelDefinition/types/version1';
+import { SourceType } from '../../modelDefinition/types/sourceType';
 import { patternFromState } from '../../pattern/fromState';
 import { manualValuesFromPattern } from '../../pattern/toState';
 import { ExplorePanel } from './ExplorePanel';

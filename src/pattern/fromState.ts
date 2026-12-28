@@ -1,6 +1,6 @@
 import { AttributeNames } from '../modelDefinition/enums/attributeNames';
 import { getValues } from '../modelDefinition/stateValues';
-import { SourceType } from '../modelDefinition/types/version1';
+import { SourceType } from '../modelDefinition/types/sourceType';
 import { ExploreState } from './explore';
 import { getExploreLayers } from './exploreLayers';
 import { getLayerLoop } from './loops';

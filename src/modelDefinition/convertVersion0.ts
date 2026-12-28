@@ -1,9 +1,9 @@
 import { StateDataType } from 'url-safe-bitpacking';
 import { Nesting } from '../pattern/types';
 import { AttributeNames } from './enums/attributeNames';
-import { parserObjects } from './model';
+import { createState, parserObjects } from './model';
 import { getValues, setValues } from './stateValues';
-import { SourceType } from './types/version1';
+import { SourceType } from './types/sourceType';
 
 /**
  * Version 0 only had manual settings and always nested from the center.
@@ -13,7 +13,7 @@ export const convertVersion0 = (state: StateDataType): StateDataType => {
   const { [AttributeNames.Viewport]: viewport, [AttributeNames.Methods]: methods, [AttributeNames.Shmuck]: colors } = getValues(state);
   const mousePosition = viewport[AttributeNames.MousePosition];
 
-  return setValues(parserObjects.parser(), {
+  return setValues(createState(1), {
     [AttributeNames.Viewport]: {
       [AttributeNames.CanvasFullScreen]: viewport[AttributeNames.CanvasFullScreen],
       [AttributeNames.WorldOrigin]: viewport[AttributeNames.WorldOrigin],

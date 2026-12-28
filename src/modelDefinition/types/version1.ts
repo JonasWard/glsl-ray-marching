@@ -1,16 +1,13 @@
 import { DataEntryFactory } from 'url-safe-bitpacking';
 import { ArrayEntryDataType, EnumEntryDataType, OptionalEntryDataType, SingleLevelContentType } from 'url-safe-bitpacking/dist/types';
 import { AttributeNames } from '../enums/attributeNames';
-import { MainMethodLabels, PostProcessingMethodLabels, PreProcessingMethodLabels } from './methodSemantics';
+import { SourceType } from './sourceType';
 
 /** Changing anything in here breaks existing links, add a new version instead */
 
-export enum SourceType {
-  Explore,
-  Manual,
-}
+const LAST_MAIN_METHOD = 5;
 
-const float = (name: AttributeNames, value: number, min: number, max: number, precision: 0 | 1 | 2 | 3) =>
+export const float = (name: AttributeNames, value: number, min: number, max: number, precision: 0 | 1 | 2 | 3) =>
   DataEntryFactory.createFloat(value, min, max, precision, name);
 
 const canvasSize: OptionalEntryDataType = [
@@ -31,7 +28,7 @@ const explore: [SingleLevelContentType, ...SingleLevelContentType[]] = [
 const blend: OptionalEntryDataType = [
   false,
   [],
-  [DataEntryFactory.createEnum(0, MainMethodLabels.length - 1, AttributeNames.MethodEnumBlend), float(AttributeNames.BlendAmount, 0.5, 0, 1, 3)],
+  [DataEntryFactory.createEnum(0, LAST_MAIN_METHOD, AttributeNames.MethodEnumBlend), float(AttributeNames.BlendAmount, 0.5, 0, 1, 3)],
 ];
 
 const transformation: OptionalEntryDataType = [
@@ -51,7 +48,7 @@ const transformation: OptionalEntryDataType = [
 const layers: ArrayEntryDataType = [
   [1, 3],
   [
-    DataEntryFactory.createEnum(0, MainMethodLabels.length - 1, AttributeNames.MethodEnumMain),
+    DataEntryFactory.createEnum(0, LAST_MAIN_METHOD, AttributeNames.MethodEnumMain),
     float(AttributeNames.MethodScale, 1, 0.001, 1000, 3),
     float(AttributeNames.Amount, 1, 0, 1, 3),
     [AttributeNames.Blend, blend],
@@ -59,7 +56,7 @@ const layers: ArrayEntryDataType = [
   ],
 ];
 
-const source: EnumEntryDataType = [
+export const source: EnumEntryDataType = [
   SourceType.Explore,
   explore,
   [DataEntryFactory.createEnum(1, 1, AttributeNames.Nesting), float(AttributeNames.Contrast, 0.5, 0, 2, 2), [AttributeNames.Layers, layers]],
@@ -69,7 +66,7 @@ const preMethod: OptionalEntryDataType = [
   false,
   [],
   [
-    DataEntryFactory.createEnum(0, PreProcessingMethodLabels.length - 1, AttributeNames.MethodEnumPre),
+    DataEntryFactory.createEnum(0, 4, AttributeNames.MethodEnumPre),
     float(AttributeNames.XSpacing, 1, 0.1, 100, 3),
     float(AttributeNames.YSpacing, 1, 0.1, 100, 3),
   ],
@@ -78,10 +75,10 @@ const preMethod: OptionalEntryDataType = [
 const postMethod: OptionalEntryDataType = [
   false,
   [],
-  [DataEntryFactory.createEnum(0, PostProcessingMethodLabels.length - 1, AttributeNames.MethodEnumPost), float(AttributeNames.MethodScale, 1, 0.001, 1000, 3)],
+  [DataEntryFactory.createEnum(0, 1, AttributeNames.MethodEnumPost), float(AttributeNames.MethodScale, 1, 0.001, 1000, 3)],
 ];
 
-const colors: ArrayEntryDataType = [
+export const colors: ArrayEntryDataType = [
   [2, 10],
   [
     DataEntryFactory.createInt(255, 0, 255, AttributeNames.R),
