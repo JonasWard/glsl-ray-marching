@@ -154,3 +154,34 @@
   flex: 1;
   height: 32px;
 }
+
+.color-presets {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.color-presets button {
+  min-height: 48px;
+  padding: 4px;
+  border: 1px solid #d9d9d9;
+  border-radius: 6px;
+  background-color: #ffffff;
+  color: inherit;
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+
+.color-presets button:hover,
+.color-presets button:focus-visible {
+  border-color: #1677ff;
+}
+
+.color-presets span {
+  display: block;
+  height: 20px;
+  margin-bottom: 2px;
+  border-radius: 3px;
+}

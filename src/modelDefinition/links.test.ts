@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { colorPresets } from '../pattern/colorPresets';
 import { patternFromState } from '../pattern/fromState';
 import { Nesting } from '../pattern/types';
 import { convertVersion1 } from './convertVersion1';
@@ -142,6 +143,13 @@ test.each([1, 2, 1080, 4095, 4096])('a canvas of %d pixels can be stored', (size
   const link = parserObjects.stringify(setValues(parserObjects.parser(), { Viewport: { 'Canvas Full Screen': canvas } }));
   expect(getValues(parseLink(link)).Viewport['Canvas Full Screen']).toEqual(canvas);
 });
+
+test('every color preset can be stored', () =>
+  colorPresets.forEach(({ colors }) => {
+    const v = colors.map(([R, G, B]) => ({ R, G, B }));
+    const link = parserObjects.stringify(setValues(parserObjects.parser(), { Shmuck: { 'Colour Count': { s: v.length, v } } }));
+    expect(getValues(parseLink(link)).Shmuck['Colour Count']).toEqual({ s: v.length, v });
+  }));
 
 test('setValues rounds to what a link can store', () => {
   const state = setValues(parserObjects.parser(), { 'Pattern Source': { s: 0, v: { 'Loop Position': 12.3456789 } } });
