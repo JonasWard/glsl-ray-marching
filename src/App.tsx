@@ -2,6 +2,7 @@ import React, { useEffect, useRef } from 'react';
 import './App.css';
 import { parserObjects } from './modelDefinition/model';
 import { ParametricInput } from './Components/parametrics/ParametricInput';
+import { PatternPanel } from './Components/pattern/PatternPanel';
 import { DataEntry } from 'url-safe-bitpacking';
 import { versionEnumSemantics } from './modelDefinition/types/semantics';
 import { useData } from './state';
@@ -26,6 +27,7 @@ export const App: React.FC = () => {
   const { stateString } = useParams();
   const [renderData] = useDebounce(useData.getState().data, isIOS() ? 50 : 0);
   const data = useData((s) => s.data);
+  const setData = useData((s) => s.setData);
   const updateEntry = useData((s) => s.updateDataEntry);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
@@ -72,6 +74,7 @@ export const App: React.FC = () => {
     <>
       <ThreeCanvas renderData={renderData} canvasRef={canvasRef} updateEntry={updateEntry} />
       <ParametricInput data={data} updateEntry={updateEntry} versionEnumSemantics={versionEnumSemantics} />
+      <PatternPanel data={data} setData={setData} />
       <Button style={{ position: 'fixed', top: '15px', right: '15px' }} onClick={downloadPNG}>
         <LiaFileDownloadSolid style={{ position: 'absolute', width: 20, height: 20 }} size={16} />
       </Button>
