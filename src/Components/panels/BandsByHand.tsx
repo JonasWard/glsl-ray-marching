@@ -15,6 +15,13 @@ export const BandsByHand: React.FC<IByHandProps> = ({ values, onChange }) => (
     />
     <LabeledSlider label='Strength' withInput value={values[AttributeNames.Strength]} onChange={(v) => onChange({ [AttributeNames.Strength]: v })} />
     <LabeledSlider
+      label='Contrast'
+      withInput
+      max={2}
+      value={values[AttributeNames.Contrast]}
+      onChange={(v) => onChange({ [AttributeNames.Contrast]: v })}
+    />
+    <LabeledSlider
       label='Scale'
       withInput
       logarithmic

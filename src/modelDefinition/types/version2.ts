@@ -19,7 +19,7 @@ const canvasSize: OptionalEntryDataType = [
   [],
 ];
 
-const blendWith = (lastMethod: number): OptionalEntryDataType => [
+export const blendWith = (lastMethod: number): OptionalEntryDataType => [
   false,
   [],
   [DataEntryFactory.createEnum(0, lastMethod, AttributeNames.MethodEnumBlend), float(AttributeNames.BlendAmount, 0.5, 0, 1, 3)],
@@ -37,7 +37,7 @@ const gridTransformation: OptionalEntryDataType = [
   ],
 ];
 
-const tiling: EnumEntryDataType = [
+export const tiling: EnumEntryDataType = [
   SourceType.Off,
   [
     DataEntryFactory.createEnum(0, 63, AttributeNames.Loop),
@@ -57,14 +57,16 @@ const tiling: EnumEntryDataType = [
   [],
 ];
 
+export const exploreBands: [SingleLevelContentType, ...SingleLevelContentType[]] = [
+  DataEntryFactory.createEnum(0, 63, AttributeNames.Loop),
+  float(AttributeNames.LoopPosition, 0, 0, 100, 3),
+  float(AttributeNames.StrengthOffset, 0, -1, 1, 2),
+  float(AttributeNames.DensityOffset, 0, -1, 1, 2),
+];
+
 const bands: EnumEntryDataType = [
   SourceType.Off,
-  [
-    DataEntryFactory.createEnum(0, 63, AttributeNames.Loop),
-    float(AttributeNames.LoopPosition, 0, 0, 100, 3),
-    float(AttributeNames.StrengthOffset, 0, -1, 1, 2),
-    float(AttributeNames.DensityOffset, 0, -1, 1, 2),
-  ],
+  exploreBands,
   [
     DataEntryFactory.createEnum(0, LAST_BANDS_METHOD, AttributeNames.MethodEnumPost),
     float(AttributeNames.Strength, 1, 0, 1, 3),
@@ -75,18 +77,20 @@ const bands: EnumEntryDataType = [
   [],
 ];
 
-export const versionArrayDefinition2: SingleLevelContentType[] = [
+export const viewport: SingleLevelContentType = [
+  AttributeNames.Viewport,
   [
-    AttributeNames.Viewport,
+    [AttributeNames.CanvasFullScreen, canvasSize],
     [
-      [AttributeNames.CanvasFullScreen, canvasSize],
-      [
-        AttributeNames.WorldOrigin,
-        [float(AttributeNames.X, 1, -500, 500, 3), float(AttributeNames.Y, 1, -500, 500, 3), float(AttributeNames.Z, 1, -500, 500, 3)],
-      ],
-      [AttributeNames.MousePosition, [float(AttributeNames.Rotation, 0, 0, 360, 1), float(AttributeNames.ZoomLevel, 1, 0.001, 1000, 3)]],
+      AttributeNames.WorldOrigin,
+      [float(AttributeNames.X, 1, -500, 500, 3), float(AttributeNames.Y, 1, -500, 500, 3), float(AttributeNames.Z, 1, -500, 500, 3)],
     ],
+    [AttributeNames.MousePosition, [float(AttributeNames.Rotation, 0, 0, 360, 1), float(AttributeNames.ZoomLevel, 1, 0.001, 1000, 3)]],
   ],
+];
+
+export const versionArrayDefinition2: SingleLevelContentType[] = [
+  viewport,
   [AttributeNames.Source, source],
   [AttributeNames.Tiling, tiling],
   [AttributeNames.Bands, bands],

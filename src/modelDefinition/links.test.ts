@@ -49,6 +49,16 @@ const version1Links: { [name: string]: string } = {
   view1: 'G9R4POnD0YoKaANRgBOIGRkZGQGAIKWAPUP_-3H_5J5zIpW',
 };
 
+const version2Links: { [name: string]: string } = {
+  v2default: 'K9KEPShD0oQAAAHzgBhqGRkZGShgCClgD1D__tx_-SecyKVg',
+  v2bands30: 'K9KEPShD0oQAAAHzgBhqGRkZGSADqYMjIMAQUsAeof_9uP_yTzmRSs',
+  v2bands62: 'K9KEPShD0oQAAAHzgBhqGRkZGSAHkYPC0MAQUsAeof_9uP_yTzmRSs',
+  v2bandsHand: 'K9KEPShD0oQAAAHzgBhqGRkZGSdeAANoyElgwBBSwB6h__24__JPOZFKw',
+  v2tiling44: 'K9KEPShD0oQAAAHzgBhqGRkZGQAVfAyMjJDAEFLAHqH__bj_8k85kUr',
+  v2tilingHand: 'K9KEPShD0oQAAAHzgBhqGRkZGRnCAtUBBoqApLA-glgAQwBBSwB6h__24__JPOZFKw',
+  v2both: 'K9KEPShD0oQAAAHzgDW2GRkZGQAiLgyMjIAJxAZGQYAgpYA9Q__7cf_knnMilY',
+};
+
 describe('version 0 links', () => {
   Object.entries(version0Links).forEach(([name, link]) =>
     test(`${name} keeps all its settings`, () => {
@@ -105,8 +115,21 @@ describe('version 1 links', () => {
   });
 });
 
+describe('version 2 links', () =>
+  Object.entries(version2Links).forEach(([name, link]) =>
+    test(`${name} keeps all its settings`, () => {
+      const old = rounded(getValues(parserObjects.parser(link)));
+      const state = rounded(getValues(parseLink(link)));
+
+      expect(old.version).toBe(2);
+      ['Viewport', 'Pattern Source', 'Tiling', 'Shmuck'].forEach((section) => expect(state[section]).toEqual(old[section]));
+      expect(state.Bands).toEqual(old.Bands.s === SourceType.Manual ? { ...old.Bands, v: { ...old.Bands.v, Contrast: 1 } } : old.Bands);
+      if (old.Bands.s === SourceType.Explore) expect(patternFromState(parseLink(link)).bands!.contrast).toBe(1);
+    })
+  ));
+
 test('old links are read as the current version and stay the same from then on', () =>
-  Object.values({ ...version0Links, ...version1Links }).forEach((link) => {
+  Object.values({ ...version0Links, ...version1Links, ...version2Links }).forEach((link) => {
     const state = parseLink(link);
     const converted = parserObjects.stringify(state);
     expect(getValues(state).version).toBe(CURRENT_VERSION);

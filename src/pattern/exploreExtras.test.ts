@@ -27,7 +27,7 @@ const sections = [
     loops: bandsLoops,
     get: (state: any) => patternFromState(state).bands!,
     toValues: (v: any) => bandsToValues(v),
-    toNumbers: (v: any) => [v.strength, v.scale, v.phase],
+    toNumbers: (v: any) => [v.strength, v.scale, v.phase, v.contrast],
   },
 ];
 

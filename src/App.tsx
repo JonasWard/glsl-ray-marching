@@ -10,7 +10,7 @@ import { message } from 'antd';
 import { useDebounce } from 'use-debounce';
 import { parseLink } from './modelDefinition/parseLink';
 
-const defaultState = 'K9KEPShD0oQAAAHzgBhqGRkZGShgCClgD1D__tx_-SecyKVg';
+const defaultState = 'O9KEPShD0oQAAAHzgBhqGRkZGShgCClgD1D__tx_-SecyKVg';
 
 const isIOS = () => {
   return (
@@ -42,7 +42,7 @@ export const App: React.FC = () => {
         useData.getState().setData(parseLink(stateString));
       } catch (e) {
         try {
-          useData.getState().setData(parserObjects.parser(defaultState));
+          useData.getState().setData(parseLink(defaultState));
           message.warning('the state string you tried to use was not valid, using the default state instead');
         } catch (e) {
           useData.getState().setData(parserObjects.parser());
@@ -51,7 +51,7 @@ export const App: React.FC = () => {
       }
     } else {
       try {
-        useData.getState().setData(parserObjects.parser(defaultState));
+        useData.getState().setData(parseLink(defaultState));
       } catch (e) {
         useData.getState().setData(parserObjects.parser());
         message.error('the default!! state string was not valid, using the default object state instead');

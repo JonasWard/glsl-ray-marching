@@ -94,6 +94,7 @@ const getBands = ({ s: type, v: values }: any): Bands | undefined => {
     strength: values[AttributeNames.Strength],
     scale: values[AttributeNames.MethodScale],
     phase: values[AttributeNames.Phase],
+    contrast: values[AttributeNames.Contrast],
   };
 };
 

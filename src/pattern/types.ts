@@ -55,6 +55,8 @@ export type Bands = {
   scale: number;
   /** degrees */
   phase: number;
+  /** how far the bands reach towards the first and last color. At 1 they mostly show only those two */
+  contrast: number;
 };
 
 export type Color = Triple;

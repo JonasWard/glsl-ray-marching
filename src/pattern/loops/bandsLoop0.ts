@@ -5,6 +5,7 @@ import { rise, wave } from './waves';
 /** Links refer to this loop. Never change it, add a new one instead */
 export const bandsLoop0: BandsLoop = {
   densityOctaves: 3.6,
+  getContrast: () => 1,
   // starts and ends without any bands. Some of the smooth pattern always stays, bands alone mostly show the first and last color
   settings: {
     strength: (u) => rise(u, 0.12) * (0.5 + 0.22 * wave(5 * u)),
