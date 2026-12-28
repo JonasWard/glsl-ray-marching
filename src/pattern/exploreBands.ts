@@ -5,6 +5,7 @@ import { Bands } from './types';
 
 export const getExploreBands = (loop: BandsLoop, state: ExploreState<BandsSetting>): Bands => {
   const { strength, density } = getSettings(loop, state);
+  const scale = 2 ** (-loop.densityOctaves * density);
   const { index, u } = getSegment(loop.presets.length, state.position);
 
   return {
@@ -12,7 +13,8 @@ export const getExploreBands = (loop: BandsLoop, state: ExploreState<BandsSettin
     blendMethod: postProcessingMethods.indexOf(loop.presets[(index + 1) % loop.presets.length]),
     blend: smooth(u),
     strength,
-    scale: 2 ** (-loop.densityOctaves * density),
+    scale,
     phase: 0,
+    contrast: loop.getContrast(scale),
   };
 };

@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test';
+import { colorPresets } from '../pattern/colorPresets';
 import { patternFromState } from '../pattern/fromState';
 import { Nesting } from '../pattern/types';
 import { convertVersion1 } from './convertVersion1';
@@ -47,6 +48,16 @@ const version1Links: { [name: string]: string } = {
   post1: 'G9KEPShD0oQAAAHzgAu4GRkZGRgAlYwBBSwB6h__24__JPOZFKw',
   both: 'G9KEPShD0oQAAAHzgBhqGRkZGSwZAAoowAMcYAgpYA9Q__7cf_knnMilY',
   view1: 'G9R4POnD0YoKaANRgBOIGRkZGQGAIKWAPUP_-3H_5J5zIpW',
+};
+
+const version2Links: { [name: string]: string } = {
+  v2default: 'K9KEPShD0oQAAAHzgBhqGRkZGShgCClgD1D__tx_-SecyKVg',
+  v2bands30: 'K9KEPShD0oQAAAHzgBhqGRkZGSADqYMjIMAQUsAeof_9uP_yTzmRSs',
+  v2bands62: 'K9KEPShD0oQAAAHzgBhqGRkZGSAHkYPC0MAQUsAeof_9uP_yTzmRSs',
+  v2bandsHand: 'K9KEPShD0oQAAAHzgBhqGRkZGSdeAANoyElgwBBSwB6h__24__JPOZFKw',
+  v2tiling44: 'K9KEPShD0oQAAAHzgBhqGRkZGQAVfAyMjJDAEFLAHqH__bj_8k85kUr',
+  v2tilingHand: 'K9KEPShD0oQAAAHzgBhqGRkZGRnCAtUBBoqApLA-glgAQwBBSwB6h__24__JPOZFKw',
+  v2both: 'K9KEPShD0oQAAAHzgDW2GRkZGQAiLgyMjIAJxAZGQYAgpYA9Q__7cf_knnMilY',
 };
 
 describe('version 0 links', () => {
@@ -105,8 +116,21 @@ describe('version 1 links', () => {
   });
 });
 
+describe('version 2 links', () =>
+  Object.entries(version2Links).forEach(([name, link]) =>
+    test(`${name} keeps all its settings`, () => {
+      const old = rounded(getValues(parserObjects.parser(link)));
+      const state = rounded(getValues(parseLink(link)));
+
+      expect(old.version).toBe(2);
+      ['Viewport', 'Pattern Source', 'Tiling', 'Shmuck'].forEach((section) => expect(state[section]).toEqual(old[section]));
+      expect(state.Bands).toEqual(old.Bands.s === SourceType.Manual ? { ...old.Bands, v: { ...old.Bands.v, Contrast: 1 } } : old.Bands);
+      if (old.Bands.s === SourceType.Explore) expect(patternFromState(parseLink(link)).bands!.contrast).toBe(1);
+    })
+  ));
+
 test('old links are read as the current version and stay the same from then on', () =>
-  Object.values({ ...version0Links, ...version1Links }).forEach((link) => {
+  Object.values({ ...version0Links, ...version1Links, ...version2Links }).forEach((link) => {
     const state = parseLink(link);
     const converted = parserObjects.stringify(state);
     expect(getValues(state).version).toBe(CURRENT_VERSION);
@@ -119,6 +143,13 @@ test.each([1, 2, 1080, 4095, 4096])('a canvas of %d pixels can be stored', (size
   const link = parserObjects.stringify(setValues(parserObjects.parser(), { Viewport: { 'Canvas Full Screen': canvas } }));
   expect(getValues(parseLink(link)).Viewport['Canvas Full Screen']).toEqual(canvas);
 });
+
+test('every color preset can be stored', () =>
+  colorPresets.forEach(({ colors }) => {
+    const v = colors.map(([R, G, B]) => ({ R, G, B }));
+    const link = parserObjects.stringify(setValues(parserObjects.parser(), { Shmuck: { 'Colour Count': { s: v.length, v } } }));
+    expect(getValues(parseLink(link)).Shmuck['Colour Count']).toEqual({ s: v.length, v });
+  }));
 
 test('setValues rounds to what a link can store', () => {
   const state = setValues(parserObjects.parser(), { 'Pattern Source': { s: 0, v: { 'Loop Position': 12.3456789 } } });

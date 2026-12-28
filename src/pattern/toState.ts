@@ -66,5 +66,6 @@ export const bandsToValues = (bands: Bands) => ({
   [AttributeNames.Strength]: bands.strength,
   [AttributeNames.MethodScale]: bands.scale,
   [AttributeNames.Phase]: bands.phase,
+  [AttributeNames.Contrast]: bands.contrast,
   [AttributeNames.Blend]: blendToValues(bands.method, bands),
 });

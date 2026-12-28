@@ -51,7 +51,7 @@ float applyBands(float d) {
   float x = d / bandsScale + bandsPhase;
   float band = getBand(bandsMethod, x);
   if (bandsBlend > 0. && bandsMethod != bandsBlendMethod) band = mix(band, getBand(bandsBlendMethod, x), bandsBlend) * getWaveGain(bandsBlend);
-  return mix(d, band, bandsStrength);
+  return mix(d, band * bandsContrast, bandsStrength);
 }
 
 void main() {

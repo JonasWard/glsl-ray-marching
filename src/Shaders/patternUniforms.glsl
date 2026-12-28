@@ -30,6 +30,7 @@ uniform float bandsBlend;
 uniform float bandsStrength;
 uniform float bandsScale;
 uniform float bandsPhase;
+uniform float bandsContrast;
 
 uniform vec3 origin;
 uniform float zoom;

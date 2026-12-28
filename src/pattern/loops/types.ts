@@ -56,5 +56,7 @@ export type BandsSetting = 'strength' | 'density';
 export type BandsLoop = BaseLoop<BandsSetting> & {
   /** octaves the bands get denser when the density goes from 0 to 1 */
   densityOctaves: number;
+  /** for bands of this scale */
+  getContrast: (scale: number) => number;
   presets: MethodNames[];
 };

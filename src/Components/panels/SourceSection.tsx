@@ -27,7 +27,8 @@ type ISourceSectionProps = {
   memory: SourceMemory;
   getLoop: (index: number) => BaseLoop<string>;
   offsetNames: { [setting: string]: AttributeNames };
-  /** where explore starts the first time */
+  /** which loop explore starts with the first time, and where */
+  startLoop?: number;
   startPosition: number;
   /** settings by hand that give the image that is on screen */
   getManualValues: () => { [name: string]: any };
@@ -37,11 +38,11 @@ type ISourceSectionProps = {
 };
 
 export const SourceSection: React.FC<ISourceSectionProps> = (props) => {
-  const { data, setData, attribute, memory, getLoop, offsetNames, startPosition, getManualValues, ByHand, switchLabel } = props;
+  const { data, setData, attribute, memory, getLoop, offsetNames, startLoop = 0, startPosition, getManualValues, ByHand, switchLabel } = props;
   const source = getValues(data[attribute]);
   const isOff = source.s === SourceType.Off;
   const withSource = (s: SourceType, v?: any) => setValues(data, { [attribute]: { s, v } });
-  const startValues = { [AttributeNames.LoopPosition]: startPosition };
+  const startValues = { [AttributeNames.Loop]: startLoop, [AttributeNames.LoopPosition]: startPosition };
 
   const switchTo = (type: SourceType) => {
     if (type === source.s) return;
