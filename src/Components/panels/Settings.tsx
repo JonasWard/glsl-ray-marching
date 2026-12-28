@@ -7,12 +7,14 @@ import { bandsOffsetNames, layerOffsetNames, patternFromState, tilingOffsetNames
 import { getBandsLoop, getLayerLoop, getTilingLoop } from '../../pattern/loops';
 import { bandsToValues, layersToValues, tilingToValues } from '../../pattern/toState';
 import { BandsByHand } from './BandsByHand';
+import { BottomDrawer } from './BottomDrawer';
 import { CanvasSection } from './CanvasSection';
 import { ColorsSection } from './ColorsSection';
 import { LayersByHand } from './LayersByHand';
 import { Section, SideLayout } from './SideLayout';
 import { SourceMemory, SourceSection } from './SourceSection';
 import { TilingByHand } from './TilingByHand';
+import { useIsNarrow } from './useIsNarrow';
 import './panels.css';
 
 type ISettingsProps = {
@@ -24,6 +26,9 @@ type ISettingsProps = {
 export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }) => {
   const [currentTitle, setCurrentTitle] = useState('Pattern');
   const [isOpen, setIsOpen] = useState(true);
+  // just enough for the explore slider
+  const [drawerHeight, setDrawerHeight] = useState(150);
+  const isNarrow = useIsNarrow();
   // lives here, because a section is removed when it closes
   const memory = useRef<{ [title: string]: SourceMemory }>({ Pattern: {}, Tiling: {}, Bands: {} }).current;
   const shared = { data, setData };
@@ -91,7 +96,7 @@ export const Settings: React.FC<ISettingsProps> = ({ data, setData, onDownload }
     setIsOpen(true);
   };
 
-  return (
-    <SideLayout sections={sections} current={current} isOpen={isOpen} onOpen={open} onClose={() => setIsOpen(false)} onDownload={onDownload} />
-  );
+  const layout = { sections, current, isOpen, onOpen: open, onClose: () => setIsOpen(false), onDownload };
+
+  return isNarrow ? <BottomDrawer {...layout} height={drawerHeight} setHeight={setDrawerHeight} /> : <SideLayout {...layout} />;
 };
